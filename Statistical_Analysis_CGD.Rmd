@@ -1,0 +1,682 @@
+---
+title: "Statistical Analysis of Infection Distribution in Chronic Granulomatous Disease Patients"
+author: "Shradha Upadhyay"
+date: "2026-07-23"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Step 1: Load the Required Package
+
+The **survival** package contains datasets and functions used for survival analysis. The **CGD (Chronic Granulomatous Disease)** dataset is included in this package, so we must load it before accessing the data.
+
+```{r load-package}
+library(survival)
+```
+
+## Step 2: Load the CGD Dataset
+
+The `data()` function loads the **CGD dataset** from the **survival** package into the current R session. Once loaded, the dataset can be explored and analyzed.
+
+```{r load-data}
+data(cgd, package = "survival")
+```
+
+## Step 3: Check the Class of the Dataset
+
+Before beginning any analysis, it is good practice to identify the type of object that has been loaded.
+
+The `class()` function returns the object type. Since `cgd` is a tabular dataset, we expect it to be a **data frame**.
+
+```{r class}
+class(cgd)
+```
+
+## Step 4: Determine the Dataset Dimensions
+- Number of rows (observations)
+- Number of columns (variables)
+
+```{r dimensions}
+dim(cgd)
+```
+
+## Step 5: View the Column Names
+```{r column-names}
+names(cgd)
+```
+## Step 6: Display the First Six Observations
+```{r first-six-rows}
+head(cgd)
+```
+
+### Interpretation
+
+The `head(cgd)` output displays the first six observations in the dataset. Each row represents one recorded observation from the Chronic Granulomatous Disease (CGD) clinical study. Viewing the first few rows helps verify that the data has been loaded correctly and provides an overview of the variables before performing statistical analysis.
+
+From the output, we can observe:
+
+- The dataset contains patient demographic information such as age, sex, height, and weight.
+- It also includes clinical variables such as treatment group and inheritance type.
+- Multiple rows may correspond to the same patient because this dataset records follow-up infection episodes over time.
+
+## Step 7: Examine the Structure of the Dataset
+
+Before performing statistical analysis, it is important to understand the structure of the dataset. The `str()` function provides a compact summary of the dataset, including the object type, number of observations, number of variables, variable names, data types, and example values.
+
+```{r dataset-structure}
+str(cgd)
+```
+
+### Interpretation
+The `str()` function confirms that the **CGD dataset** is stored as a **data frame** containing **203 observations** and **16 variables**. It also displays the data type for each variable along with a preview of the first few values.
+This function is commonly used during exploratory data analysis (EDA) because it provides a quick overview of the dataset before statistical analysis or visualization.
+
+### Understanding Data Types
+
+The `str()` output shows that the variables in the dataset are stored using different data types.
+
+| Data Type | Meaning | Example |
+|-----------|---------|---------|
+| `int` | Integer (whole numbers) | Age, ID |
+| `num` | Numeric (can include decimals) | Height, Weight |
+| `Factor` | Categorical variable | Sex, Treatment, Medical Center |
+| `Date` | Calendar date | Randomization date |
+
+Selecting appropriate data types is important because statistical methods depend on whether a variable is numerical or categorical.
+
+## Step 8: Generate a Statistical Summary
+The `summary()` function provides descriptive statistics for numerical variables and frequency counts for categorical variables, allowing us to quickly understand the distribution of the data.
+```{r statistical-summary}
+summary(cgd)
+```
+
+# Step 9: Exploratory Data Analysis (EDA)
+
+Exploratory Data Analysis (EDA) is the process of visually exploring a dataset to better understand its characteristics. Graphical techniques help identify the distribution of variables, detect skewness, identify potential outliers, and reveal patterns that may not be evident from summary statistics alone.
+
+In this section, histograms, boxplots, and bar plots are used to examine both numerical and categorical variables in the CGD dataset.
+## 9.1 Histogram of Patient Age
+
+A histogram is used to visualize the distribution of a numerical variable. It groups observations into intervals (bins) and displays the frequency of observations within each interval.
+```{r age-histogram}
+hist(
+  cgd$age,
+  main = "Distribution of Patient Age",
+  xlab = "Age (Years)",
+  ylab = "Frequency",
+  col = "lightblue",
+  border = "black"
+)
+```
+
+## 9.2 Boxplot of Patient Age
+
+A boxplot provides a graphical summary of a numerical variable by displaying the median, first quartile (Q1), third quartile (Q3), whiskers, and potential outliers. It is useful for understanding the spread of the data and identifying unusual observations.
+
+```{r age-boxplot}
+boxplot(
+  cgd$age,
+  main = "Boxplot of Patient Age",
+  ylab = "Age (Years)",
+  col = "lightblue",
+  border = "black"
+)
+```
+
+### Interpretation
+
+The boxplot summarizes the distribution of patient ages in the CGD dataset. The median age is approximately 12 years, while the middle 50% of observations lie between approximately 6 and 20 years. The plot indicates a right-skewed distribution and shows one potential outlier at approximately 44 years of age.
+
+## 9.3 Bar Plot of Patient Sex
+
+A bar plot is used to visualize the frequency of categorical variables. The following plot displays the number of male and female patients included in the CGD dataset.
+```{r sex-barplot}
+barplot(
+  table(cgd$sex),
+  main = "Distribution of Patient Sex",
+  xlab = "Sex",
+  ylab = "Number of Patients",
+  col = c("lightblue", "lightpink"),
+  border = "black"
+)
+```
+
+### Interpretation
+
+The bar plot shows the distribution of patient sex in the CGD dataset. Male patients represent the majority of the study population, while female patients account for a smaller proportion of the observations.
+## 9.4 Bar Plot of Treatment Group
+A bar plot is used to visualize the frequency of categorical variables. The following plot displays the number of patients assigned to each treatment group in the CGD dataset.
+```{r treatment-barplot}
+barplot(
+  table(cgd$treat),
+  main = "Distribution of Treatment Group",
+  xlab = "Treatment Group",
+  ylab = "Number of Patients",
+  col = c("lightgreen", "lightcoral"),
+  border = "black"
+)
+```
+
+### Interpretation
+
+The bar plot shows the distribution of patients between the two treatment groups in the CGD dataset: placebo and recombinant interferon-gamma (rIFN-g). The two groups are similarly sized, indicating a balanced study design for comparing treatment outcomes.
+
+## 9.5 Bar Plot of Inheritance Pattern
+
+The inheritance pattern is a categorical variable describing the genetic inheritance of Chronic Granulomatous Disease (CGD). A bar plot is used to visualize the frequency of each inheritance pattern within the study population.
+
+```{r inheritance-barplot}
+barplot(
+  table(cgd$inherit),
+  main = "Distribution of Inheritance Pattern",
+  xlab = "Inheritance Pattern",
+  ylab = "Number of Patients",
+  col = c("lightblue", "lightgreen", "lightpink"),
+  border = "black"
+)
+```
+### Interpretation
+
+The bar plot shows that the X-linked inheritance pattern is more common than the autosomal inheritance pattern in the CGD dataset. This indicates that the majority of patients in the study have the X-linked form of Chronic Granulomatous Disease.
+# Step 10: Preliminary Study
+
+This section explores the CGD dataset by answering several preliminary questions regarding the study population before performing survival analysis.
+
+## 10.1 Sample Size
+
+The first step is to determine the number of unique patients included in the study.
+```{r sample-size}
+length(unique(cgd$id))
+```
+## 10.2 Patient with the Most Infection Episodes
+
+To identify the patient with the highest number of infection episodes, the infection status is summed for each patient. Since `status = 1` indicates an infection event, the total number of infections for each patient can be obtained by summing the status values grouped by patient ID.
+
+```{r most-infections}
+# Total number of infections for each patient
+infection_count <- aggregate(status ~ id, data = cgd, sum)
+
+# Display infection counts
+head(infection_count)
+
+# Patient with the highest number of infections
+more =infection_count[which.max(infection_count$status), ]
+# Patient with the highest number of infections
+patient_most_infections <- infection_count[
+  which.max(infection_count$status),
+]
+
+patient_most_infections
+```
+## 10.3 Enrolling Center with the Most Patients
+
+To determine which enrolling center contributed the largest number of patients, duplicate patient records are first removed so that each patient is counted only once. The number of unique patients enrolled at each center is then calculated.
+```{r center-patient-count}
+# Keep one record for each patient
+patient_center <- unique(cgd[, c("id", "center")])
+
+# Count patients in each center
+center_count <- table(patient_center$center)
+
+# Display patient count by center
+center_count
+
+# Center with the largest number of patients
+center_count[which.max(center_count)]
+```
+### Interpretation
+
+The frequency table shows the number of unique patients enrolled at each participating center. The center with the highest count contributed the largest number of patients to the CGD study.
+
+
+## 10.4 Proportion of Patients Receiving Placebo
+
+To determine the proportion of patients who received placebo, each patient is counted only once. The treatment assignments are then summarized, and the proportion for each treatment group is calculated.
+```{r placebo-proportion}
+# Keep one record for each patient
+patient_treat <- unique(cgd[, c("id", "treat")])
+
+# Count patients in each treatment group
+treat_count <- table(patient_treat$treat)
+
+# Display counts
+treat_count
+
+# Calculate proportions
+prop.table(treat_count)
+```
+
+### Interpretation
+
+Among the 128 unique patients enrolled in the CGD study, 65 patients (50.78%) received placebo and 63 patients (49.22%) received recombinant interferon-gamma (rIFN-g). The nearly equal proportions indicate that the treatment groups were well balanced at enrollment.
+
+## 10.5 Average Age of Male and Female Patients
+
+To compare the average age of male and female patients, duplicate patient records are removed so that each patient is counted only once. The mean age is then calculated separately for each sex.
+```{r average-age-by-sex}
+# Keep one record for each patient
+patient_age <- unique(cgd[, c("id", "sex", "age")])
+
+# Calculate average age by sex
+tapply(patient_age$age, patient_age$sex, mean)
+```
+
+### Interpretation
+
+The output shows the average age of male and female patients in the CGD study. Comparing these values helps determine whether the age distribution is similar between the two sex groups at enrollment.
+
+## 10.6 Average Number of Days Until the First Infection
+
+To determine the average number of days until the first infection, only infection events are considered. For each patient, the earliest infection time is identified using the minimum follow-up time (`tstop`) where an infection occurred (`status = 1`). The mean of these first infection times is then calculated.
+```{r average-first-infection}
+# Keep only infection events
+infection_data <- subset(cgd, status == 1)
+
+# Find the first infection time for each patient
+first_infection <- aggregate(tstop ~ id,
+                             data = infection_data,
+                             FUN = min)
+
+# Calculate the average time to first infection
+mean(first_infection$tstop)
+```
+
+### Interpretation
+
+The output represents the average number of days from enrollment until the first documented infection among patients who experienced an infection during the study.
+## 10.7 Number of Infections Among Patients Enrolled at the NIH Center
+
+The total number of infections is first calculated for each patient. The patient IDs enrolled at the NIH center are then identified, and the infection-count vector is restricted to those patients. Finally, a frequency table is produced to show how many NIH patients experienced each possible number of infections.
+
+```{r}
+# Calculate the number of infections for each patient
+infection_count <- aggregate(status ~ id,
+                             data = cgd,
+                             FUN = sum)
+
+# Create a named vector of infection counts
+nInf <- infection_count$status
+names(nInf) <- infection_count$id
+
+# Keep one center record per patient
+patient_center <- unique(cgd[, c("id", "center")])
+
+# Identify patients enrolled at the NIH center
+nih_ids <- patient_center$id[patient_center$center == "NIH"]
+
+# Subset the infection counts for NIH patients
+nInfNIH <- nInf[as.character(nih_ids)]
+
+# Display the frequency distribution
+table(nInfNIH)
+```
+
+## 11. Use nInfNIH and Hanging Rootograms from the vcd Package to Determine the Best-Fitting Distribution
+
+Use `nInfNIH` from Question 10.7 and hanging rootograms from the **vcd** package to determine which of the following distributions best fits the infection count data: **Binomial, Poisson, or Negative Binomial**. Display the rootograms, state the hypotheses, report the p-value, and explain the conclusion based on the goodness-of-fit results.
+
+### Introduction
+The variable `nInfNIH` contains the number of infections experienced by each patient enrolled at the NIH center. Since these are count data, three probability distributions—Poisson, Binomial, and Negative Binomial—will be fitted to determine which distribution best describes the observed infection counts. The models will be evaluated using goodness-of-fit tests and hanging rootograms.
+
+### 11.1 Fit the Poisson Distribution
+The Poisson distribution is commonly used to model count data. In this section, a Poisson distribution is fitted to the infection counts stored in `nInfNIH` using the `goodfit()` function.
+```{r}
+# Load required packages
+library(vcd)
+library(MASS)
+
+# Fit the Poisson distribution
+poisson_fit <- goodfit(nInfNIH,
+                       type = "poisson")
+
+# Display the goodness-of-fit results
+poisson_fit
+
+# Display a detailed summary (optional)
+summary(poisson_fit)
+
+# Plot the hanging rootogram
+rootogram(poisson_fit)
+```
+### Interpretation of the Poisson Model
+
+For the Poisson goodness-of-fit test, the hypotheses are:
+
+- **H₀:** The number of infections among NIH patients follows a Poisson distribution.
+- **H₁:** The number of infections among NIH patients does not follow a Poisson distribution.
+
+The likelihood-ratio goodness-of-fit test produced a p-value of approximately **0.1664**. Since this p-value is greater than the significance level of 0.05, the null hypothesis is not rejected. Therefore, there is insufficient evidence to conclude that the Poisson distribution does not fit the NIH infection-count data.
+
+The hanging rootogram also shows relatively small differences between the observed and expected frequencies. Although the model slightly underestimates the number of patients with two infections, the overall Poisson fit appears reasonable.
+
+### 11.2 Fit the Binomial Distribution
+
+The Binomial distribution is used to model the number of successes occurring in a fixed number of trials. A Binomial distribution is fitted to `nInfNIH` and evaluated using a goodness-of-fit test and a hanging rootogram.
+```{r}
+
+# Fit the Binomial distribution
+binomial_fit <- goodfit(nInfNIH,
+                        type = "binomial")
+
+# Display goodness-of-fit results
+binomial_fit
+
+# Display detailed summary
+summary(binomial_fit)
+
+# Draw the hanging rootogram
+rootogram(binomial_fit)
+```
+### Interpretation of the Binomial Model
+
+For the Binomial goodness-of-fit test, the hypotheses are:
+
+- **H₀:** The number of infections among NIH patients follows a Binomial distribution.
+- **H₁:** The number of infections among NIH patients does not follow a Binomial distribution.
+
+The likelihood-ratio goodness-of-fit test produced a **p-value of 0.1640**. Since the p-value is greater than the significance level of **0.05**, the null hypothesis is not rejected. Therefore, there is insufficient evidence to conclude that the Binomial distribution does not fit the NIH infection-count data.
+
+The hanging rootogram shows that the Binomial model slightly underestimates the number of patients with **0** and **2** infections while overestimating the number of patients with **1** infection. Although these differences are relatively small, the deviations are slightly larger than those observed for the Poisson distribution. Overall, the Binomial distribution provides a reasonable fit to the data.
+
+### 11.3 Fit the Negative Binomial Distribution
+
+The Negative Binomial distribution is commonly used for count data when the variability in the data is greater than expected under a Poisson distribution (overdispersion). In this section, a Negative Binomial distribution is fitted to the NIH infection-count data using the `goodfit()` function. The model is evaluated using a goodness-of-fit test and a hanging rootogram.
+```{r}
+# Fit the Negative Binomial distribution
+nb_fit <- goodfit(nInfNIH,
+                  type = "nbinomial")
+
+# Display goodness-of-fit results
+nb_fit
+
+# Display detailed summary
+summary(nb_fit)
+
+# Draw the hanging rootogram
+rootogram(nb_fit)
+```
+
+### Interpretation of the Negative Binomial Model
+
+For the Negative Binomial model, the expected frequencies were very similar to those obtained from the Poisson model. The hanging rootogram shows only small differences between the observed and expected frequencies, indicating that the Negative Binomial distribution also provides a reasonable fit to the NIH infection-count data.
+
+The goodness-of-fit test reported **0 degrees of freedom**, so the associated p-value cannot be interpreted in the usual way. Therefore, the model fit is evaluated primarily by examining the rootogram and the agreement between the observed and expected frequencies.
+
+Overall, the Negative Binomial distribution provides a fit that is very similar to the Poisson distribution for this dataset.
+
+### 11.4 Comparison of the Three Distributions
+
+Three probability distributions were fitted to the NIH infection-count data: Poisson, Binomial, and Negative Binomial.
+
+The Poisson and Binomial goodness-of-fit tests both produced p-values greater than 0.05, indicating that there is insufficient evidence to reject the null hypothesis for either model. Therefore, both distributions provide a reasonable fit to the observed infection counts.
+
+Among the two models, the **Poisson distribution** produced a slightly higher p-value (**0.1664**) than the **Binomial distribution** (**0.1640**), suggesting a marginally better fit. The hanging rootogram for the Poisson model also showed slightly smaller deviations between the observed and expected frequencies.
+
+The Negative Binomial distribution produced a rootogram that was very similar to the Poisson model. However, because the goodness-of-fit test had **0 degrees of freedom**, its p-value could not be interpreted in the usual way. Therefore, the Negative Binomial model was evaluated primarily based on the rootogram rather than the goodness-of-fit test.
+
+### Conclusion
+
+Overall, all three distributions provided reasonable representations of the NIH infection-count data. The **Poisson distribution** was selected as the best-fitting model because it had the highest interpretable p-value and the smallest deviations between the observed and expected frequencies in the hanging rootogram. The Binomial distribution also fit the data well, while the Negative Binomial distribution produced a similar graphical fit but could not be formally compared using the goodness-of-fit test due to zero degrees of freedom.
+
+The Poisson and Binomial goodness-of-fit tests did not provide sufficient evidence to reject either model. The Negative Binomial model also showed close agreement between observed and expected frequencies, although its goodness-of-fit p-value could not be interpreted because the test had zero degrees of freedom.
+
+Considering the goodness-of-fit results, the rootograms, and the simplicity of the model, the Poisson distribution was selected as a reasonable model for the NIH infection-count data.
+## 12. Probability Calculations Using the Best-Fit Distribution
+
+Let \(X\) be the random variable that represents the number of infections experienced by each patient who was enrolled in the NIH center. Use the best-fit distribution from Question 11 and its estimated parameter(s) to find the following quantities:
+
+a. \(P(X = 1)\)
+
+b. \(P(X > 1)\)
+
+### 12.1 Identify the Poisson Parameter
+
+The best-fitting distribution from Question 11 was the Poisson distribution. To calculate the requested probabilities, the estimated Poisson parameter, \(\lambda\), must first be identified from the fitted model.
+
+```{r}
+# Estimate the Poisson parameter lambda
+lambda_hat <- mean(nInfNIH)
+
+lambda_hat
+```
+### 12.2 Probability of Exactly One Infection
+```{r}
+# Calculate P(X = 1)
+probability_x1 <- dpois(
+  x = 1,
+  lambda = lambda_hat
+)
+
+probability_x1
+```
+### 12.3 Probability of More Than One Infection
+```{r}
+# Calculate P(X > 1)
+probability_gt1 <- 1 - ppois(
+  q = 1,
+  lambda = lambda_hat
+)
+
+probability_gt1
+```
+## 13. Expected Value and Third Quantile of the Best-Fit Distribution
+
+Use the best-fit distribution from Question 11 and its estimated parameter(s) to find the following quantities:
+
+a. \(E(X)\)
+
+b. The third quantile \((Q_3)\)
+```{r}
+# Calculate the expected value
+expected_value <- lambda_hat
+
+expected_value
+```
+```{r}
+# Calculate the third quartile, Q3
+Q3 <- qpois(
+  p = 0.75,
+  lambda = lambda_hat
+)
+
+Q3
+```
+## 14. Normal Approximation to the Best-Fit Distribution
+
+Suppose we aim to approximate the probabilities in Question 12 using a normal distribution. Determine the appropriate choice of the mean and standard deviation for the normal distribution.
+
+
+The best-fitting distribution was the Poisson distribution with an estimated parameter of 0.6154. For a Poisson distribution, the mean is equal to the estimated parameter, and the standard deviation is the square root of the estimated parameter.
+
+Therefore, the normal distribution has:
+
+- **Mean:** 0.6154
+- **Standard deviation:** 0.7845
+
+```{r}
+# Mean for the normal approximation
+normal_mean <- lambda_hat
+
+# Standard deviation for the normal approximation
+normal_sd <- sqrt(lambda_hat)
+
+# Display the results
+normal_mean
+normal_sd
+```
+### 15. Normal Approximation Without Continuity Correction
+
+Without continuity correction, the Normal distribution is used directly to approximate the Poisson distribution without adjusting the integer values by 0.5. Therefore, the probabilities are calculated using the original values from the Poisson distribution.
+```{r}
+# Approximate P(X = 1) without continuity correction
+prob_x1_normal <- pnorm(1, mean = normal_mean, sd = normal_sd) -
+                  pnorm(0, mean = normal_mean, sd = normal_sd)
+
+prob_x1_normal
+
+# Approximate P(X > 1) without continuity correction
+prob_gt1_normal <- 1 - pnorm(1, mean = normal_mean, sd = normal_sd)
+
+prob_gt1_normal
+```
+### 16. Normal Approximation With Continuity Correction
+
+With continuity correction, the Normal distribution is adjusted by 0.5 to better approximate the discrete Poisson distribution. This provides a more accurate approximation of the probabilities.
+```{r}
+# Approximate P(X = 1) with continuity correction
+prob_x1_cc <- pnorm(1.5, mean = normal_mean, sd = normal_sd) -
+              pnorm(0.5, mean = normal_mean, sd = normal_sd)
+
+prob_x1_cc
+
+
+# Approximate P(X > 1) with continuity correction
+prob_gt1_cc <- 1 - pnorm(1.5, mean = normal_mean, sd = normal_sd)
+
+prob_gt1_cc
+```
+## 17. Goodness-of-Fit Analysis for Adult Patients (Age ≥ 18)
+
+**Question:**  
+Repeat the goodness-of-fit analysis from Question 11, but only consider patients who were **18 years or older** at the time of study entry, regardless of the enrolling center.
+```{r}
+# Select unique patients aged 18 years or older
+adult_patients <- unique(cgd[cgd$age >= 18, c("id", "age")])
+
+# Count the total number of infections for each patient
+infection_count <- aggregate(status ~ id, data = cgd, sum)
+
+# Keep infection counts for adult patients only
+adult_infections <- infection_count$status[
+  infection_count$id %in% adult_patients$id
+]
+
+# Poisson goodness-of-fit
+poisson_adult <- goodfit(adult_infections, type = "poisson")
+summary(poisson_adult)
+rootogram(poisson_adult)
+
+# Binomial goodness-of-fit
+binomial_adult <- goodfit(adult_infections, type = "binomial")
+summary(binomial_adult)
+rootogram(binomial_adult)
+
+# Negative Binomial goodness-of-fit
+nb_adult <- goodfit(adult_infections, type = "nbinomial")
+summary(nb_adult)
+rootogram(nb_adult)
+```
+
+### Interpretation
+
+The goodness-of-fit tests were repeated using only patients who were **18 years or older**.
+
+- **Poisson distribution:** The p-value was **0.0761**, which is greater than 0.05. Therefore, we fail to reject the null hypothesis, indicating that the Poisson distribution provides a reasonable fit to the adult infection data.
+
+- **Binomial distribution:** The p-value was **0.0102**, which is less than 0.05. Therefore, we reject the null hypothesis, suggesting that the Binomial distribution does not adequately fit the adult infection data.
+
+- **Negative Binomial distribution:** The p-value was **0.0580**, which is slightly greater than 0.05. Therefore, we fail to reject the null hypothesis, indicating that the Negative Binomial distribution also provides a reasonable fit.
+
+Overall, the **Poisson and Negative Binomial distributions** provide reasonable fits for the infection counts among adult patients, while the **Binomial distribution** does not fit the data well.
+
+
+```{r}
+# ==========================================
+# Save all figures for GitHub
+# ==========================================
+
+# 1. Age Histogram
+png("figures/Age_Histogram.png", width = 1000, height = 700, res = 120)
+hist(
+  cgd$age,
+  main = "Distribution of Patient Age",
+  xlab = "Age (Years)",
+  ylab = "Frequency",
+  col = "lightblue",
+  border = "black"
+)
+dev.off()
+
+# 2. Age Boxplot
+png("figures/Age_Boxplot.png", width = 1000, height = 700, res = 120)
+boxplot(
+  cgd$age,
+  main = "Boxplot of Patient Age",
+  ylab = "Age (Years)",
+  col = "lightblue",
+  border = "black"
+)
+dev.off()
+
+# 3. Sex Bar Plot
+png("figures/Sex_Barplot.png", width = 1000, height = 700, res = 120)
+barplot(
+  table(cgd$sex),
+  main = "Distribution of Patient Sex",
+  xlab = "Sex",
+  ylab = "Number of Patients",
+  col = c("lightblue", "lightpink"),
+  border = "black"
+)
+dev.off()
+
+# 4. Treatment Bar Plot
+png("figures/Treatment_Barplot.png", width = 1000, height = 700, res = 120)
+barplot(
+  table(cgd$treat),
+  main = "Distribution of Treatment Group",
+  xlab = "Treatment Group",
+  ylab = "Number of Patients",
+  col = c("lightgreen", "lightcoral"),
+  border = "black"
+)
+dev.off()
+
+# 5. Inheritance Bar Plot
+png("figures/Inheritance_Barplot.png", width = 1000, height = 700, res = 120)
+barplot(
+  table(cgd$inherit),
+  main = "Distribution of Inheritance Pattern",
+  xlab = "Inheritance Pattern",
+  ylab = "Number of Patients",
+  col = c("lightblue", "lightgreen", "lightpink"),
+  border = "black"
+)
+dev.off()
+
+# 6. Poisson Rootogram
+png("figures/Poisson_Rootogram.png", width = 1000, height = 700, res = 120)
+rootogram(poisson_fit)
+dev.off()
+
+# 7. Binomial Rootogram
+png("figures/Binomial_Rootogram.png", width = 1000, height = 700, res = 120)
+rootogram(binomial_fit)
+dev.off()
+
+# 8. Negative Binomial Rootogram
+png("figures/Negative_Binomial_Rootogram.png", width = 1000, height = 700, res = 120)
+rootogram(nb_fit)
+dev.off()
+
+# 9. Adult Poisson Rootogram
+png("figures/Adult_Poisson_Rootogram.png", width = 1000, height = 700, res = 120)
+rootogram(poisson_adult)
+dev.off()
+
+# 10. Adult Binomial Rootogram
+png("figures/Adult_Binomial_Rootogram.png", width = 1000, height = 700, res = 120)
+rootogram(binomial_adult)
+dev.off()
+
+# 11. Adult Negative Binomial Rootogram
+png("figures/Adult_Negative_Binomial_Rootogram.png", width = 1000, height = 700, res = 120)
+rootogram(nb_adult)
+dev.off()
+
+cat("All figures have been successfully saved to the 'figures' folder.\n")
+```
+
